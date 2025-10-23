@@ -1,4 +1,4 @@
-module github.com/cpchain-network/oracle-node
+module github.com/roothash-pay/oracle-node
 
 go 1.23.8
 

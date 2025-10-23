@@ -11,10 +11,10 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/common/tasks"
-	"github.com/cpchain-network/oracle-node/config"
-	"github.com/cpchain-network/oracle-node/store"
-	"github.com/cpchain-network/oracle-node/synchronizer/node"
+	"github.com/roothash-pay/oracle-node/common/tasks"
+	"github.com/roothash-pay/oracle-node/config"
+	"github.com/roothash-pay/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/synchronizer/node"
 )
 
 type Synchronizer struct {
@@ -35,7 +35,7 @@ type Synchronizer struct {
 }
 
 func NewSynchronizer(cfg *config.Config, db *store.Storage, ctx context.Context, logger log.Logger, contractEventChan chan store.ContractEvent, shutdown context.CancelCauseFunc) (*Synchronizer, error) {
-	client, err := node.DialEthClient(ctx, cfg.CpChainRpc)
+	client, err := node.DialEthClient(ctx, cfg.RhsChainRpc)
 	if err != nil {
 		return nil, err
 	}
@@ -52,9 +52,9 @@ func NewSynchronizer(cfg *config.Config, db *store.Storage, ctx context.Context,
 			logger.Error("failed to get eth block header", "height", dbLatestHeader)
 		}
 		fromHeader = header
-	} else if cfg.CpChainStartingHeight > 0 {
-		logger.Info("eth: no sync indexed state starting from supplied cpchain height", "height", cfg.CpChainStartingHeight)
-		header, err := client.BlockHeaderByNumber(big.NewInt(int64(cfg.CpChainStartingHeight)))
+	} else if cfg.RhsChainStartingHeight > 0 {
+		logger.Info("eth: no sync indexed state starting from supplied cpchain height", "height", cfg.RhsChainStartingHeight)
+		header, err := client.BlockHeaderByNumber(big.NewInt(int64(cfg.RhsChainStartingHeight)))
 		if err != nil {
 			return nil, fmt.Errorf("could not fetch eth starting block header: %w", err)
 		}

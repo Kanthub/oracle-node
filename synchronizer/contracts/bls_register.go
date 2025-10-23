@@ -7,8 +7,8 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/bindings/bls"
-	"github.com/cpchain-network/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/bindings/bls"
+	"github.com/roothash-pay/oracle-node/store"
 )
 
 type BlsRegister struct {

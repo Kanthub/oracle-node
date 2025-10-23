@@ -16,7 +16,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/rpc"
 
-	"github.com/cpchain-network/oracle-node/common/retry"
+	"github.com/roothash-pay/oracle-node/common/retry"
 )
 
 const (

@@ -2,7 +2,7 @@ package exchange
 
 import (
 	"fmt"
-	"github.com/cpchain-network/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/store"
 	"math"
 
 	"github.com/pkg/errors"

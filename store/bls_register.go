@@ -5,7 +5,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 
-	"github.com/cpchain-network/oracle-node/bindings/bls"
+	"github.com/roothash-pay/oracle-node/bindings/bls"
 )
 
 type NewPubkeyRegistration struct {

@@ -9,18 +9,18 @@ import (
 	tmjson "github.com/tendermint/tendermint/libs/json"
 	tmtypes "github.com/tendermint/tendermint/rpc/jsonrpc/types"
 
-	"github.com/cpchain-network/oracle-node/manager/types"
-	"github.com/cpchain-network/oracle-node/sign"
-	"github.com/cpchain-network/oracle-node/ws/server"
+	"github.com/roothash-pay/oracle-node/manager/types"
+	"github.com/roothash-pay/oracle-node/sign"
+	"github.com/roothash-pay/oracle-node/ws/server"
 )
 
-func (m *Manager) sign(ctx types.Context, request types.RequestBody, method types.Method) (types.SignResult, error) {
+func (m *Manager) sign(ctx types.Context, request types.RequestBody, method types.Method) (types.SignPriceResult, error) {
 	respChan := make(chan server.ResponseMsg)
 	stopChan := make(chan struct{})
 
 	if err := m.wsServer.RegisterResChannel(ctx.RequestId(), respChan, stopChan); err != nil {
 		m.log.Error("failed to register response channel at signing step", "err", err)
-		return types.SignResult{}, err
+		return types.SignPriceResult{}, err
 	}
 	m.log.Info("Registered ResChannel with requestID", "requestID", ctx.RequestId())
 
@@ -29,7 +29,7 @@ func (m *Manager) sign(ctx types.Context, request types.RequestBody, method type
 
 	var err error
 	var respNumber int
-	var validSignResult types.SignResult
+	var validSignResult types.SignPriceResult
 	var g2Point *sign.G2Point
 	var g2Points []*sign.G2Point
 	var g1Point *sign.G1Point
@@ -67,7 +67,7 @@ func (m *Manager) sign(ctx types.Context, request types.RequestBody, method type
 							"err_message", resp.RpcResponse.Error.Message)
 						return
 					} else {
-						var signResponse types.SignMsgResponse
+						var signResponse types.SignPriceMsgResponse
 						if err = tmjson.Unmarshal(resp.RpcResponse.Result, &signResponse); err != nil {
 							m.log.Error("failed to unmarshal sign response", "err", err)
 							return
@@ -122,7 +122,7 @@ func (m *Manager) sign(ctx types.Context, request types.RequestBody, method type
 	}
 	aSign, aG2Point := aggregateSignaturesAndG2Point(g1Points, g2Points)
 	if aSign != nil {
-		validSignResult = types.SignResult{
+		validSignResult = types.SignPriceResult{
 			NonSignerPubkeys: NonSignerPubkeys,
 			Signature:        aSign,
 			G2Point:          aG2Point,
@@ -159,30 +159,4 @@ func (m *Manager) sendToNodes(ctx types.Context, request types.RequestBody, meth
 			}
 		}(node, rpcRequest)
 	}
-}
-
-func aggregateSignaturesAndG2Point(signatures []*sign.G1Point, points []*sign.G2Point) (*sign.G1Point, *sign.G2Point) {
-	if len(signatures) == 0 {
-		return nil, nil
-	}
-	var aggSig *sign.G1Point
-	var g2Point *sign.G2Point
-
-	for _, sig := range signatures {
-		if aggSig == nil {
-			aggSig = sig.Clone()
-		} else {
-			aggSig.Add(sig)
-		}
-	}
-
-	for _, point := range points {
-		if g2Point == nil {
-			g2Point = point.Clone()
-		} else {
-			g2Point.Add(point)
-		}
-	}
-
-	return aggSig, g2Point
 }
