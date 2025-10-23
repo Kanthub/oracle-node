@@ -7,7 +7,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/ws/client/tm"
+	"github.com/roothash-pay/oracle-node/ws/client/tm"
 
 	tmsync "github.com/tendermint/tendermint/libs/sync"
 	tmtypes "github.com/tendermint/tendermint/rpc/jsonrpc/types"

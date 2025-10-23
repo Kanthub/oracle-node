@@ -24,16 +24,16 @@ import (
 	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/bindings/bls"
-	"github.com/cpchain-network/oracle-node/bindings/oracle"
-	"github.com/cpchain-network/oracle-node/client"
-	"github.com/cpchain-network/oracle-node/config"
-	"github.com/cpchain-network/oracle-node/manager/router"
-	"github.com/cpchain-network/oracle-node/manager/types"
-	"github.com/cpchain-network/oracle-node/sign"
-	"github.com/cpchain-network/oracle-node/store"
-	"github.com/cpchain-network/oracle-node/synchronizer"
-	"github.com/cpchain-network/oracle-node/ws/server"
+	"github.com/roothash-pay/oracle-node/bindings/bls"
+	"github.com/roothash-pay/oracle-node/bindings/oracle"
+	"github.com/roothash-pay/oracle-node/client"
+	"github.com/roothash-pay/oracle-node/config"
+	"github.com/roothash-pay/oracle-node/manager/router"
+	"github.com/roothash-pay/oracle-node/manager/types"
+	"github.com/roothash-pay/oracle-node/sign"
+	"github.com/roothash-pay/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/synchronizer"
+	"github.com/roothash-pay/oracle-node/ws/server"
 )
 
 var (
@@ -74,7 +74,7 @@ type Manager struct {
 }
 
 func NewOracleManager(ctx context.Context, db *store.Storage, wsServer server.IWebsocketManager, cfg *config.Config, shutdown context.CancelCauseFunc, logger log.Logger, priv *ecdsa.PrivateKey) (*Manager, error) {
-	ethCli, err := client.DialEthClientWithTimeout(ctx, cfg.CpChainRpc, false)
+	ethCli, err := client.DialEthClientWithTimeout(ctx, cfg.RhsChainRpc, false)
 	if err != nil {
 		return nil, err
 	}
@@ -154,7 +154,7 @@ func NewOracleManager(ctx context.Context, db *store.Storage, wsServer server.IW
 		from:               crypto.PubkeyToAddress(priv.PublicKey),
 		signTimeout:        cfg.Manager.SignTimeout,
 		submitPriceTime:    cfg.Manager.SubmitPriceTime,
-		ethChainID:         cfg.CpChainID,
+		ethChainID:         cfg.RhsChainID,
 		ethClient:          ethCli,
 		oracleContract:     oracleContract,
 		oracleContractAddr: common.HexToAddress(cfg.OracleManagerAddress),
@@ -344,7 +344,7 @@ func (m *Manager) work() {
 	}
 }
 
-func (m *Manager) NotifyNodeSubmitPriceWithSignature(request types.RequestBody) (*types.SignResult, error) {
+func (m *Manager) NotifyNodeSubmitPriceWithSignature(request types.RequestBody) (*types.SignPriceResult, error) {
 	m.log.Info("received sign request", "blockNumber", request.BlockNumber, "requestId", request.RequestId)
 	activeMember, err := m.db.GetActiveMember()
 	if err != nil {
@@ -362,7 +362,7 @@ func (m *Manager) NotifyNodeSubmitPriceWithSignature(request types.RequestBody) 
 		return nil, errNotEnoughSignNode
 	}
 	ctx := types.NewContext().WithAvailableNodes(availableNodes).WithRequestId(randomRequestId())
-	var resp types.SignResult
+	var resp types.SignPriceResult
 	var signErr error
 	resp, signErr = m.sign(ctx, request, types.NotifyNodeSubmitPriceWithSignature)
 	if signErr != nil {

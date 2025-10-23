@@ -8,7 +8,7 @@ import (
 
 	"github.com/urfave/cli/v2"
 
-	"github.com/cpchain-network/oracle-node/common/opio"
+	"github.com/roothash-pay/oracle-node/common/opio"
 )
 
 type Lifecycle interface {

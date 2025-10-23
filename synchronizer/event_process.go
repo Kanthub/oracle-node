@@ -3,8 +3,8 @@ package synchronizer
 import (
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/store"
-	"github.com/cpchain-network/oracle-node/synchronizer/contracts"
+	"github.com/roothash-pay/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/synchronizer/contracts"
 )
 
 type EventProcess struct {

@@ -2,7 +2,8 @@ package types
 
 import (
 	"context"
-	"github.com/cpchain-network/oracle-node/sign"
+	"github.com/roothash-pay/oracle-node/sign"
+	"math/big"
 )
 
 type RequestBody struct {
@@ -15,24 +16,39 @@ type NodeSignRequest struct {
 	RequestBody RequestBody `json:"request_body"`
 }
 
-type SignMsgResponse struct {
+type SignPriceMsgResponse struct {
 	Signature       []byte  `json:"signature"`
 	G2Point         []byte  `json:"g2_point"`
 	NonSignerPubkey []byte  `json:"non_signer_pubkey"`
 	MarketPrice     float64 `json:"market_price"`
 }
 
-type SignResult struct {
+type SignVrfMsgResponse struct {
+	Signature       []byte   `json:"signature"`
+	G2Point         []byte   `json:"g2_point"`
+	NonSignerPubkey []byte   `json:"non_signer_pubkey"`
+	RandWord        *big.Int `json:"rand_word"`
+}
+
+type SignPriceResult struct {
 	Signature        *sign.G1Point   `json:"signature"`
 	G2Point          *sign.G2Point   `json:"g2_point"`
 	NonSignerPubkeys []*sign.G1Point `json:"non_signer_pubkeys"`
 	MarketPrice      string          `json:"market_price"`
 }
 
+type SignVrfResult struct {
+	Signature        *sign.G1Point   `json:"signature"`
+	G2Point          *sign.G2Point   `json:"g2_point"`
+	NonSignerPubkeys []*sign.G1Point `json:"non_signer_pubkeys"`
+	RandWords        []*big.Int      `json:"rand_words"`
+}
+
 type Method string
 
 const (
-	NotifyNodeSubmitPriceWithSignature Method = "signMsgBatch"
+	NotifyNodeSubmitPriceWithSignature Method = "signPriceMsgBatch"
+	NotifyNodeSubmitVrfWithSignature   Method = "signVrfMsgBatch"
 )
 
 func (m Method) String() string {

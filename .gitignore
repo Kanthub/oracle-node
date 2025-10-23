@@ -28,9 +28,9 @@ go.work.sum
 .env
 
 # Editor/IDE
- .idea/
- .vscode/
- manager_storage
- node_storage*
- key.store*
+.idea/
+.vscode/
+manager_storage
+node_storage*
+key.store*
 oracle-node

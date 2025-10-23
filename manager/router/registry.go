@@ -6,8 +6,8 @@ import (
 
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/manager/types"
-	"github.com/cpchain-network/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/manager/types"
+	"github.com/roothash-pay/oracle-node/store"
 
 	"github.com/gin-gonic/gin"
 	"github.com/prometheus/client_golang/prometheus"
@@ -37,7 +37,7 @@ func (registry *Registry) SignMsgHandler() gin.HandlerFunc {
 			c.JSON(http.StatusBadRequest, errors.New("tx_hash, block_number and tx_type must not be nil"))
 			return
 		}
-		var result *types.SignResult
+		var result *types.SignPriceResult
 		var err error
 
 		result, err = registry.signService.NotifyNodeSubmitPriceWithSignature(request)

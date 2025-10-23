@@ -12,14 +12,14 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/urfave/cli/v2"
 
-	"github.com/cpchain-network/oracle-node/common/cliapp"
-	"github.com/cpchain-network/oracle-node/config"
-	"github.com/cpchain-network/oracle-node/manager"
-	"github.com/cpchain-network/oracle-node/node"
-	"github.com/cpchain-network/oracle-node/node/conversion"
-	"github.com/cpchain-network/oracle-node/sign"
-	"github.com/cpchain-network/oracle-node/store"
-	"github.com/cpchain-network/oracle-node/ws/server"
+	"github.com/roothash-pay/oracle-node/common/cliapp"
+	"github.com/roothash-pay/oracle-node/config"
+	"github.com/roothash-pay/oracle-node/manager"
+	"github.com/roothash-pay/oracle-node/node"
+	"github.com/roothash-pay/oracle-node/node/conversion"
+	"github.com/roothash-pay/oracle-node/sign"
+	"github.com/roothash-pay/oracle-node/store"
+	"github.com/roothash-pay/oracle-node/ws/server"
 )
 
 var (
@@ -153,7 +153,15 @@ func runNode(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Lifecyc
 		return nil, err
 	}
 
-	return node.NewOracleNode(ctx.Context, db, privKey, keyPairs, shouldRegister, cfg, logger, shutdown)
+	if cfg.WorkMode == "oracle" {
+		return node.NewOracleNode(ctx.Context, db, privKey, keyPairs, shouldRegister, cfg, logger, shutdown)
+	} else if cfg.WorkMode == "vrf" {
+		return node.NewVrfNode(ctx.Context, db, privKey, keyPairs, shouldRegister, cfg, logger, shutdown)
+	} else if cfg.WorkMode == "event" {
+
+	}
+	return nil, errors.New("unknown work mode")
+
 }
 
 func runManager(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Lifecycle, error) {
@@ -185,7 +193,14 @@ func runManager(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Life
 	if err != nil {
 		return nil, err
 	}
-	return manager.NewOracleManager(ctx.Context, db, wsServer, cfg, shutdown, logger, privKey)
+	if cfg.WorkMode == "oracle" {
+		return manager.NewOracleManager(ctx.Context, db, wsServer, cfg, shutdown, logger, privKey)
+	} else if cfg.WorkMode == "vrf" {
+		return manager.NewVrfManager(ctx.Context, db, wsServer, cfg, shutdown, logger, privKey)
+	} else if cfg.WorkMode == "event" {
+
+	}
+	return nil, errors.New("unknown work mode")
 }
 
 func runParsePeerID(ctx *cli.Context) error {

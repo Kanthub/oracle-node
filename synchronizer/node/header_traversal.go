@@ -7,7 +7,7 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/cpchain-network/oracle-node/common/bigint"
+	"github.com/roothash-pay/oracle-node/common/bigint"
 )
 
 type HeaderTraversal struct {

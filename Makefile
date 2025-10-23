@@ -8,6 +8,10 @@ LDFLAGS := -ldflags "$(LDFLAGSSTRING)"
 BLSApkRegistryAbiPath := ./abis/BLSApkRegistry.sol/BLSApkRegistry.json
 OracleManagerAbiPath := ./abis/OracleManager.sol/OracleManager.json
 OraclePodAbiPath := ./abis/OraclePod.sol/OraclePod.json
+VrfManagerAbiPath := ./abis/VrfManager.sol/VrfManager.json
+VrfPodAbiPath := ./abis/VrfPod.sol/VrfPod.json
+EventManagerAbiPath := ./abis/EventManager.sol/EventManager.json
+EventPodAbiPath := ./abis/EventPod.sol/EventPod.json
 
 build:
 	env GO111MODULE=on go build -o oracle-node ./cmd
@@ -24,7 +28,7 @@ lint:
 compile:
 	cd ./l2fp-contracts && forge install && forge build && cd ../
 
-bindings: binding-bls binding-oracle binding-oracle-manager
+bindings: binding-bls binding-oracle binding-oracle-manager binding-vrf-manager binding-vrf-pod binding-event-manager binding-event-pod
 
 
 binding-bls:
@@ -77,6 +81,71 @@ binding-oracle-manager:
 
 		rm $(temp)
 
+binding-vrf-manager:
+	$(eval temp := $(shell mktemp))
+
+	cat $(VrfManagerAbiPath) \
+    	| jq -r .bytecode.object > $(temp)
+
+	cat $(VrfManagerAbiPath) \
+		| jq .abi \
+		| abigen --pkg vrf \
+		--abi - \
+		--out bindings/vrf/vrf_manager.go \
+		--type VrfManager \
+		--bin $(temp)
+
+		rm $(temp)
+
+
+binding-vrf-pod:
+	$(eval temp := $(shell mktemp))
+
+	cat $(VrfPodAbiPath) \
+    	| jq -r .bytecode.object > $(temp)
+
+	cat $(VrfPodAbiPath) \
+		| jq .abi \
+		| abigen --pkg vrf \
+		--abi - \
+		--out bindings/vrf/vrf_pod.go \
+		--type VrfPod \
+		--bin $(temp)
+
+		rm $(temp)
+
+binding-event-manager:
+	$(eval temp := $(shell mktemp))
+
+	cat $(EventManagerAbiPath) \
+    	| jq -r .bytecode.object > $(temp)
+
+	cat $(EventManagerAbiPath) \
+		| jq .abi \
+		| abigen --pkg event \
+		--abi - \
+		--out bindings/event/event_manager.go \
+		--type EventManager \
+		--bin $(temp)
+
+		rm $(temp)
+
+
+binding-event-pod:
+	$(eval temp := $(shell mktemp))
+
+	cat $(EventPodAbiPath) \
+    	| jq -r .bytecode.object > $(temp)
+
+	cat $(EventPodAbiPath) \
+		| jq .abi \
+		| abigen --pkg event \
+		--abi - \
+		--out bindings/event/event_pod.go \
+		--type EventPod \
+		--bin $(temp)
+
+		rm $(temp)
 
 .PHONY: \
 	 build \
@@ -85,6 +154,10 @@ binding-oracle-manager:
 	 binding-bls \
 	 binding-oracle \
 	 binding-oracle-manage \
+	 binding-vrf-manager \
+	 binding-vrf-pod \
+	 binding-event-manager \
+	 binding-event-manager \
 	 clean \
 	 test \
 	 lint \
