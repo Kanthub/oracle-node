@@ -19,6 +19,8 @@ type Config struct {
 	CPUSDTPodAddress       string        `yaml:"cpusdt_pod_address"`
 	VrfManagerAddress      string        `yaml:"vrf_manager_address"`
 	VrfPodAddress          string        `yaml:"vrf_pod_address"`
+	EventManagerAddress    string        `yaml:"event_manager_address"`
+	EventPodAddress        string        `yaml:"event_pod_address"`
 	WorkMode               string        `yaml:"work_mode"`
 }
 

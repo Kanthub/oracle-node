@@ -30,6 +30,13 @@ type SignVrfMsgResponse struct {
 	RandWord        *big.Int `json:"rand_word"`
 }
 
+type SignEventMsgResponse struct {
+	Signature       []byte `json:"signature"`
+	G2Point         []byte `json:"g2_point"`
+	NonSignerPubkey []byte `json:"non_signer_pubkey"`
+	Winner          string `json:"winner"`
+}
+
 type SignPriceResult struct {
 	Signature        *sign.G1Point   `json:"signature"`
 	G2Point          *sign.G2Point   `json:"g2_point"`
@@ -44,11 +51,19 @@ type SignVrfResult struct {
 	RandWords        []*big.Int      `json:"rand_words"`
 }
 
+type SignEventResult struct {
+	Signature        *sign.G1Point   `json:"signature"`
+	G2Point          *sign.G2Point   `json:"g2_point"`
+	NonSignerPubkeys []*sign.G1Point `json:"non_signer_pubkeys"`
+	Winner           string          `json:"winner"`
+}
+
 type Method string
 
 const (
 	NotifyNodeSubmitPriceWithSignature Method = "signPriceMsgBatch"
 	NotifyNodeSubmitVrfWithSignature   Method = "signVrfMsgBatch"
+	NotifyNodeSubmitEventWithSignature Method = "signEventMsgBatch"
 )
 
 func (m Method) String() string {
