@@ -8,18 +8,21 @@ import (
 )
 
 type Config struct {
-	Node                   NodeConfig    `yaml:"node"`
-	Manager                ManagerConfig `yaml:"manager"`
-	RhsChainRpc            string        `yaml:"rhs_chain_rpc"`
-	RhsChainID             uint64        `yaml:"rhs_chain_id"`
-	RhsChainStartingHeight uint64        `yaml:"rhs_chain_starting_height"`
-	BlockStep              uint64        `yaml:"block_step"`
-	OracleManagerAddress   string        `yaml:"oracle_manager_address"`
-	BlsRegistryAddress     string        `yaml:"bls_registry_address"`
-	CPUSDTPodAddress       string        `yaml:"cpusdt_pod_address"`
-	VrfManagerAddress      string        `yaml:"vrf_manager_address"`
-	VrfPodAddress          string        `yaml:"vrf_pod_address"`
-	WorkMode               string        `yaml:"work_mode"`
+	Node                   NodeConfig       `yaml:"node"`
+	Manager                ManagerConfig    `yaml:"manager"`
+	RhsChainRpc            string           `yaml:"rhs_chain_rpc"`
+	RhsChainID             uint64           `yaml:"rhs_chain_id"`
+	RhsChainStartingHeight uint64           `yaml:"rhs_chain_starting_height"`
+	BlockStep              uint64           `yaml:"block_step"`
+	OracleManagerAddress   string           `yaml:"oracle_manager_address"`
+	BlsRegistryAddress     string           `yaml:"bls_registry_address"`
+	CPUSDTPodAddress       string           `yaml:"cpusdt_pod_address"`
+	VrfManagerAddress      string           `yaml:"vrf_manager_address"`
+	VrfPodAddress          string           `yaml:"vrf_pod_address"`
+	EventManagerAddress    string           `yaml:"event_manager_address"`
+	EventPodAddress        string           `yaml:"event_pod_address"`
+	WorkMode               string           `yaml:"work_mode"`
+	SportMonks             SportMonksConfig `yaml:"sportmonks"`
 }
 
 type NodeConfig struct {
@@ -42,6 +45,11 @@ type ManagerConfig struct {
 type ExchangeConfig struct {
 	BaseHttpUrl string `yaml:"base_http_url"`
 	BaseWsUrl   string `yaml:"base_ws_url"`
+}
+
+type SportMonksConfig struct {
+	ApiToken string `yaml:"api_token"`
+	BaseUrl  string `yaml:"base_url"`
 }
 
 func NewConfig(path string) (*Config, error) {

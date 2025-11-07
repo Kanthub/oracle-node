@@ -198,7 +198,7 @@ func runManager(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Life
 	} else if cfg.WorkMode == "vrf" {
 		return manager.NewVrfManager(ctx.Context, db, wsServer, cfg, shutdown, logger, privKey)
 	} else if cfg.WorkMode == "event" {
-
+		return manager.NewEventManager(ctx.Context, db, wsServer, cfg, shutdown, logger, privKey)
 	}
 	return nil, errors.New("unknown work mode")
 }

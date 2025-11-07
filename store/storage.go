@@ -50,5 +50,5 @@ func handleError2[T any](defaultValue T, err error) (bool, T) {
 	if errors.Is(err, leveldb.ErrNotFound) {
 		return false, defaultValue
 	}
-	panic(err)
+	return true, defaultValue
 }

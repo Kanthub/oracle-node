@@ -10,7 +10,10 @@ var (
 	EthScannedHeightKeyPrefix   = []byte{0x05}
 	VerifyOracleSigKeyMsgPrefix = []byte{0x06}
 	VerifyOracleSigKeyPrefix    = []byte{0x07}
-	NewPubkeyRegistrationfix    = []byte{0x10}
+	FixtureKeyPrefix            = []byte{0x08}
+	FixtureDateIndexPrefix      = []byte{0x09}
+	ProcessedFixturePrefix      = []byte{0x0a}
+	NewPubkeyRegistrationPrefix = []byte{0x10}
 )
 
 func getMarketPriceMessageKey(txHash []byte) []byte {
@@ -46,5 +49,21 @@ func getVerifyOracleSigKey(timestamp uint64) []byte {
 }
 
 func getNewPubkeyRegistrationKey(txHash []byte) []byte {
-	return append(NewPubkeyRegistrationfix, txHash[:]...)
+	return append(NewPubkeyRegistrationPrefix, txHash[:]...)
+}
+
+func getFixtureKey(fixtureID int64) []byte {
+	idBz := make([]byte, 8)
+	binary.BigEndian.PutUint64(idBz, uint64(fixtureID))
+	return append(FixtureKeyPrefix, idBz...)
+}
+
+func getFixtureDateIndexKey(date string) []byte {
+	return append(FixtureDateIndexPrefix, []byte(date)...)
+}
+
+func getProcessedFixtureKey(fixtureID int64) []byte {
+	idBz := make([]byte, 8)
+	binary.BigEndian.PutUint64(idBz, uint64(fixtureID))
+	return append(ProcessedFixturePrefix, idBz...)
 }
