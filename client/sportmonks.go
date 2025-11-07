@@ -12,7 +12,6 @@ import (
 
 var errSportMonksHTTPError = errors.New("SportMonks HTTP Error")
 
-// API 响应结构
 type FixtureResponse struct {
 	Data store.FixtureDetail `json:"data"`
 }
@@ -21,7 +20,6 @@ type FixturesResponse struct {
 	Data []store.FixtureDetail `json:"data"`
 }
 
-// SportMonksClient 客户端
 type SportMonksClient struct {
 	client   *gresty.Client
 	apiToken string
@@ -46,7 +44,6 @@ func NewSportMonksClient(baseUrl, apiToken string) (*SportMonksClient, error) {
 	}, nil
 }
 
-// GetFixturesByDate 获取指定日期的所有比赛
 func (c *SportMonksClient) GetFixturesByDate(date string) ([]store.FixtureDetail, error) {
 	var response FixturesResponse
 
@@ -67,7 +64,6 @@ func (c *SportMonksClient) GetFixturesByDate(date string) ([]store.FixtureDetail
 	return response.Data, nil
 }
 
-// GetFixtureByID 根据ID获取比赛详情 (包含 stage 和 scores)
 func (c *SportMonksClient) GetFixtureByID(fixtureID int64) (*store.FixtureDetail, error) {
 	var response FixtureResponse
 

@@ -70,7 +70,6 @@ func NewEventNode(ctx context.Context, db *store.Storage, privKey *ecdsa.Private
 		return nil, err
 	}
 
-	// 初始化 SportMonks 客户端
 	smClient, err := client.NewSportMonksClient(cfg.SportMonks.BaseUrl, cfg.SportMonks.ApiToken)
 	if err != nil {
 		log.Error("Failed to create SportMonks client", "err", err)

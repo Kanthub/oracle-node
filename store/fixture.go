@@ -60,20 +60,17 @@ type ScoreData struct {
 	Participant string `json:"participant"`
 }
 
-// FixtureData 存储的比赛数据
 type FixtureData struct {
 	Fixture   FixtureDetail `json:"fixture"`
 	Scores    []Score       `json:"scores,omitempty"`
 	FetchedAt int64         `json:"fetched_at"`
 }
 
-// DateFixtureList 某一天的比赛ID列表
 type DateFixtureList struct {
 	Date       string  `json:"date"`
 	FixtureIDs []int64 `json:"fixture_ids"`
 }
 
-// ProcessedFixture 已处理的比赛记录
 type ProcessedFixture struct {
 	FixtureID   int64  `json:"fixture_id"`
 	Result      string `json:"result"`
@@ -96,7 +93,6 @@ func (s *Storage) StoreFixturesForDate(date string, newFixtures []FixtureDetail,
 	return nil
 }
 
-// SetFixture 存储比赛数据
 func (s *Storage) SetFixture(fixture *FixtureDetail, fetchedAt int64) error {
 	fixtureData := FixtureData{
 		Fixture:   *fixture,
@@ -109,7 +105,6 @@ func (s *Storage) SetFixture(fixture *FixtureDetail, fetchedAt int64) error {
 	return s.db.Put(getFixtureKey(fixture.ID), bz, nil)
 }
 
-// GetFixture 获取比赛数据
 func (s *Storage) GetFixture(fixtureID int64) (bool, *FixtureData) {
 	bz, err := s.db.Get(getFixtureKey(fixtureID), nil)
 	if err != nil {
@@ -126,7 +121,6 @@ func (s *Storage) GetFixture(fixtureID int64) (bool, *FixtureData) {
 	return true, &fd
 }
 
-// SetDateFixtures 存储某一天的所有比赛ID
 func (s *Storage) SetDateFixtures(date string, fixtureIDs []int64) error {
 	data := DateFixtureList{
 		Date:       date,
@@ -139,7 +133,6 @@ func (s *Storage) SetDateFixtures(date string, fixtureIDs []int64) error {
 	return s.db.Put(getFixtureDateIndexKey(date), bz, nil)
 }
 
-// GetDateFixtures 获取某一天的所有比赛ID
 func (s *Storage) GetDateFixtures(date string) ([]int64, error) {
 	bz, err := s.db.Get(getFixtureDateIndexKey(date), nil)
 	if err != nil {
@@ -155,7 +148,6 @@ func (s *Storage) GetDateFixtures(date string) ([]int64, error) {
 	return data.FixtureIDs, nil
 }
 
-// GetAllFixturesForDate 获取某一天的所有比赛数据
 func (s *Storage) GetAllFixturesForDate(date string) ([]*FixtureData, error) {
 	fixtureIDs, err := s.GetDateFixtures(date)
 	if err != nil {
@@ -202,7 +194,6 @@ func (s *Storage) IsFixtureProcessed(fixtureID int64) (bool, *ProcessedFixture) 
 	return true, &pf
 }
 
-// UpdateFixturesForDate 更新某一天的比赛列表
 func (s *Storage) UpdateFixturesForDate(date string, newFixtures []FixtureDetail, fetchedAt int64) error {
 	// 存储每个比赛
 	fixtureIDs := make([]int64, 0, len(newFixtures))
@@ -222,23 +213,17 @@ func (s *Storage) UpdateFixturesForDate(date string, newFixtures []FixtureDetail
 }
 
 func (f *FixtureDetail) IsFinished() bool {
-	// 如果 stage 信息存在，使用 stage.finished
 	if f.Stage != nil {
 		return f.Stage.Finished
 	}
-	// 否则回退到使用 state_id (5 表示已结束)
 	return f.StateID == 5
 }
 
-// GetResult 提取比赛结果信息
-// 优先返回 result_info，如果没有则从 scores 中提取比分
 func (f *FixtureDetail) GetResult() string {
-	// 如果有 result_info，直接返回
 	if f.ResultInfo != nil && *f.ResultInfo != "" {
 		return *f.ResultInfo
 	}
 
-	// 从scores中提取比分 (type_id == 1525 且 description == "CURRENT")
 	homeGoals := 0
 	awayGoals := 0
 	for _, score := range f.Scores {
@@ -251,11 +236,9 @@ func (f *FixtureDetail) GetResult() string {
 		}
 	}
 
-	// 返回比分格式
 	return fmt.Sprintf("%d:%d", homeGoals, awayGoals)
 }
 
-// Serialize 序列化为JSON用于存储
 func (f *FixtureDetail) Serialize() ([]byte, error) {
 	return json.Marshal(f)
 }
