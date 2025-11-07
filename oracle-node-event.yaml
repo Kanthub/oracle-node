@@ -1,0 +1,33 @@
+rhs_chain_rpc: "http://rpcgateway:8545"
+rhs_chain_id: 90102
+rhs_chain_starting_height: 619636
+block_step: 100
+event_manager_address: ""
+bls_registry_address: ""
+event_pod_address: ""
+work_mode: "event"
+
+sportmonks:
+  api_token: "YOUR_SPORTMONKS_API_TOKEN"
+  base_url: "https://api.sportmonks.com"
+
+manager:
+  level_db_folder: "manager_storage"
+  ws_addr: "tcp://0.0.0.0:8081"
+  http_addr: "127.0.0.1:34567"
+  sign_timeout: "3s"
+  submit_price_time: "1s"
+  node_members: ""
+  fetch_interval: "1h"
+  check_interval: "10s"
+
+node:
+  level_db_folder: "/app/data/node_storage1"
+  exchange_config:
+    base_http_url: ""
+    base_ws_url: ""
+  key_path : "/app/data/bls/key.store1"
+  ws_addr: "tcp://0.0.0.0:8081"
+  sign_timeout: "2s"
+  wait_scan_interval: "2s"
+

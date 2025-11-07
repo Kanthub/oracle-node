@@ -8,6 +8,7 @@ type IWebsocketManager interface {
 	AliveNodes() []string
 	RegisterResChannel(id string, responseMsg chan ResponseMsg, stopChan chan struct{}) error
 	SendMsg(request RequestMsg) error
+	SendToNode(nodePubkey string, rpcReq tmtypes.RPCRequest) error
 }
 
 type ResponseMsg struct {

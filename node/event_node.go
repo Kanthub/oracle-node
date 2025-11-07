@@ -6,8 +6,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"github.com/holiman/uint256"
-	"math/rand"
+	"github.com/roothash-pay/oracle-node/client"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -43,6 +43,8 @@ type EventNode struct {
 	signTimeout      time.Duration
 	waitScanInterval time.Duration
 	signRequestChan  chan tdtypes.RPCRequest
+
+	smClient *client.SportMonksClient
 }
 
 func NewEventNode(ctx context.Context, db *store.Storage, privKey *ecdsa.PrivateKey, keyPairs *sign.KeyPair, shouldRegister bool, cfg *config.Config, logger log.Logger, shutdown context.CancelCauseFunc) (*EventNode, error) {
@@ -68,6 +70,13 @@ func NewEventNode(ctx context.Context, db *store.Storage, privKey *ecdsa.Private
 		return nil, err
 	}
 
+	// 初始化 SportMonks 客户端
+	smClient, err := client.NewSportMonksClient(cfg.SportMonks.BaseUrl, cfg.SportMonks.ApiToken)
+	if err != nil {
+		log.Error("Failed to create SportMonks client", "err", err)
+		return nil, err
+	}
+
 	return &EventNode{
 		wg:               sync.WaitGroup{},
 		done:             make(chan struct{}),
@@ -82,6 +91,7 @@ func NewEventNode(ctx context.Context, db *store.Storage, privKey *ecdsa.Private
 		signRequestChan:  make(chan tdtypes.RPCRequest, 100),
 		signTimeout:      cfg.Node.SignTimeout,
 		waitScanInterval: cfg.Node.WaitScanInterval,
+		smClient:         smClient,
 	}, nil
 }
 
@@ -157,37 +167,70 @@ func (n *EventNode) fetchEventAndSign(resId tdtypes.JSONRPCStringID, req types.N
 	var bSign *sign.Signature
 	requestBody := req.RequestBody
 
-	var randomUint256 uint256.Int
-
-	buf := make([]byte, 32)
-	_, err = rand.Read(buf)
+	fixtureID, err := strconv.ParseInt(req.RequestBody.RequestId, 10, 64)
 	if err != nil {
-		n.log.Error("failed get rand buf", "err", err)
+		n.log.Error("failed to parse fixture ID from request", "requestId", requestBody.RequestId, "err", err)
+		RpcResponse := tdtypes.NewRPCErrorResponse(resId, 201, "failed", "invalid fixture id")
+		if err := n.wsClient.SendMsg(RpcResponse); err != nil {
+			n.log.Error("failed to send error msg to manager", "err", err)
+		}
 		return err
 	}
 
-	randomUint256.SetBytes(buf)
+	n.log.Info("fetching fixture details", "fixture_id", fixtureID)
 
-	n.log.Info("success to get random number", "rand", randomUint256.String())
-
-	bSign, err = n.SignMessage(requestBody.RequestId)
-	if bSign != nil {
-		signResponse := types.SignVrfMsgResponse{
-			G2Point:   n.keyPairs.GetPubKeyG2().Serialize(),
-			Signature: bSign.Serialize(),
-			RandWord:  randomUint256.ToBig(),
+	fixture, err := n.smClient.GetFixtureByID(fixtureID)
+	if err != nil {
+		n.log.Error("failed to fetch fixture details", "fixture_id", fixtureID, "err", err)
+		RpcResponse := tdtypes.NewRPCErrorResponse(resId, 201, "failed", "failed to fetch fixture")
+		if err := n.wsClient.SendMsg(RpcResponse); err != nil {
+			n.log.Error("failed to send error msg to manager", "err", err)
 		}
-		RpcResponse := tdtypes.NewRPCSuccessResponse(resId, signResponse)
-		n.log.Info("node agree the message, start to send response to oracle manager")
-		err = n.wsClient.SendMsg(RpcResponse)
-		if err != nil {
-			n.log.Error("failed to send message to oracle manager", "err", err)
-			return err
-		} else {
-			n.log.Info("send sign response to oracle manager successfully ")
-			return nil
-		}
+		return err
 	}
+
+	n.log.Info("fetched fixture details", "fixture_id", fixtureID, "name", fixture.Name, "state_id", fixture.StateID)
+
+	if !fixture.IsFinished() {
+		n.log.Warn("fixture not finished yet", "fixture_id", fixtureID, "state_id", fixture.StateID)
+		RpcResponse := tdtypes.NewRPCErrorResponse(resId, 201, "failed", "fixture not finished")
+		if err := n.wsClient.SendMsg(RpcResponse); err != nil {
+			n.log.Error("failed to send error msg to manager", "err", err)
+		}
+		return fmt.Errorf("fixture not finished")
+	}
+
+	result := fixture.GetResult()
+	n.log.Info("extracted fixture result", "fixture_id", fixtureID, "result", result)
+
+	msgHash := crypto.Keccak256Hash([]byte(result))
+	n.log.Info("signing message", "message", result, "hash", msgHash.Hex())
+
+	bSign = n.keyPairs.SignMessage(msgHash)
+	if bSign == nil {
+		n.log.Error("failed to sign message")
+		RpcResponse := tdtypes.NewRPCErrorResponse(resId, 201, "failed", "signing failed")
+		if err := n.wsClient.SendMsg(RpcResponse); err != nil {
+			n.log.Error("failed to send error msg to manager", "err", err)
+		}
+		return fmt.Errorf("signing failed")
+	}
+
+	n.log.Info("success to sign fixture result", "signature", bSign.String())
+
+	signResponse := types.SignEventMsgResponse{
+		G2Point:   n.keyPairs.GetPubKeyG2().Serialize(),
+		Signature: bSign.Serialize(),
+		Winner:    result,
+	}
+	RpcResponse := tdtypes.NewRPCSuccessResponse(resId, signResponse)
+	n.log.Info("sending sign response to oracle manager")
+	err = n.wsClient.SendMsg(RpcResponse)
+	if err != nil {
+		n.log.Error("failed to send message to oracle manager", "err", err)
+		return err
+	}
+	n.log.Info("send sign response to oracle manager successfully")
 	return nil
 }
 

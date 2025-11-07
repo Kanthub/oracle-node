@@ -114,6 +114,22 @@ func (wm *WebsocketManager) SendMsg(msg RequestMsg) error {
 	return nil
 }
 
+// SendToNode 发送消息到指定的 node
+func (wm *WebsocketManager) SendToNode(nodePubkey string, rpcReq types.RPCRequest) error {
+	wm.scRWLock.RLock()
+	defer wm.scRWLock.RUnlock()
+
+	sendChan, ok := wm.sendChan[nodePubkey]
+	if !ok {
+		return fmt.Errorf("the node(%s) is not connected", nodePubkey)
+	}
+
+	go func() {
+		sendChan <- rpcReq
+	}()
+	return nil
+}
+
 func (wm *WebsocketManager) unregisterRecvChan(requestId string) {
 	wm.rcRWLock.Lock()
 	defer wm.rcRWLock.Unlock()
