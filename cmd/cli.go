@@ -153,11 +153,14 @@ func runNode(ctx *cli.Context, shutdown context.CancelCauseFunc) (cliapp.Lifecyc
 		return nil, err
 	}
 
-	if cfg.WorkMode == "oracle" {
+	switch cfg.WorkMode {
+	case "oracle":
 		return node.NewOracleNode(ctx.Context, db, privKey, keyPairs, shouldRegister, cfg, logger, shutdown)
-	} else if cfg.WorkMode == "vrf" {
+	case "vrf":
 		return node.NewVrfNode(ctx.Context, db, privKey, keyPairs, shouldRegister, cfg, logger, shutdown)
-	} else if cfg.WorkMode == "event" {
+	case "event":
+
+	case "kyc":
 
 	}
 	return nil, errors.New("unknown work mode")

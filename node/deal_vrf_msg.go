@@ -24,18 +24,15 @@ func (n *VrfNode) ProcessMessage() {
 		defer func() {
 			close(stopChan)
 		}()
-		for {
-			select {
-			case rpcReq := <-reqChan:
-				reqId := rpcReq.ID.(tdtypes.JSONRPCStringID).String()
-				n.log.Info(fmt.Sprintf("receive request method : %s", rpcReq.Method), "reqId", reqId)
-				if rpcReq.Method == types.NotifyNodeSubmitVrfWithSignature.String() {
-					if err := n.writeChan(n.signRequestChan, rpcReq); err != nil {
-						n.log.Error("failed to write msg to sign channel,channel blocked ", "err", err)
-					}
-				} else {
-					n.log.Error(fmt.Sprintf("unknown rpc request method : %s ", rpcReq.Method))
+		for rpcReq := range reqChan {
+			reqId := rpcReq.ID.(tdtypes.JSONRPCStringID).String()
+			n.log.Info(fmt.Sprintf("receive request method : %s", rpcReq.Method), "reqId", reqId)
+			if rpcReq.Method == types.NotifyNodeSubmitVrfWithSignature.String() {
+				if err := n.writeChan(n.signRequestChan, rpcReq); err != nil {
+					n.log.Error("failed to write msg to sign channel,channel blocked ", "err", err)
 				}
+			} else {
+				n.log.Error(fmt.Sprintf("unknown rpc request method : %s ", rpcReq.Method))
 			}
 		}
 	}()

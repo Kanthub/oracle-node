@@ -2,8 +2,10 @@ package types
 
 import (
 	"context"
-	"github.com/roothash-pay/oracle-node/sign"
 	"math/big"
+
+	"github.com/ethereum/go-ethereum/common"
+	"github.com/roothash-pay/oracle-node/sign"
 )
 
 type RequestBody struct {
@@ -14,6 +16,35 @@ type RequestBody struct {
 type NodeSignRequest struct {
 	Nodes       []string    `json:"nodes"`
 	RequestBody RequestBody `json:"request_body"`
+}
+
+type NodeSignRequestKYC struct {
+	Nodes          []string       `json:"nodes"`
+	RequestMessage KycSignMessage `json:"request_message"`
+}
+
+type KycRequestBody struct {
+	UserAddress common.Address
+
+	// 敏感信息：只在中心节点计算，不允许广播给节点
+	Name        string
+	Nationality string
+	Address     string
+	Age         int64
+	IdentityID  int64
+	AttrValue   []byte
+
+	// KYC 规则参数
+	PolicyID int64
+	Version  int64
+}
+
+type KycSignMessage struct {
+	RequestId   string   `json:"request_id"`
+	UserAddress string   `json:"user_address"`
+	Commitment  *big.Int `json:"commitment"`
+	IsVerified  bool     `json:"is_verified"`
+	MsgHash     []byte   `json:"msg_hash"`
 }
 
 type SignPriceMsgResponse struct {
@@ -37,6 +68,13 @@ type SignEventMsgResponse struct {
 	Winner          string `json:"winner"`
 }
 
+type SignKYCMsgResponse struct {
+	Signature       []byte   `json:"signature"`
+	G2Point         []byte   `json:"g2_point"`
+	NonSignerPubkey []byte   `json:"non_signer_pubkey"`
+	Commitment      *big.Int `json:"commitment"`
+}
+
 type SignPriceResult struct {
 	Signature        *sign.G1Point   `json:"signature"`
 	G2Point          *sign.G2Point   `json:"g2_point"`
@@ -58,12 +96,22 @@ type SignEventResult struct {
 	Winner           string          `json:"winner"`
 }
 
+type SignKycResult struct {
+	Signature        *sign.G1Point   `json:"signature"`
+	G2Point          *sign.G2Point   `json:"g2_point"`
+	NonSignerPubkeys []*sign.G1Point `json:"non_signer_pubkeys"`
+	IsVerified       bool            `json:"is_verified"`
+}
+
+// Method ---------------------------------------------
+
 type Method string
 
 const (
 	NotifyNodeSubmitPriceWithSignature Method = "signPriceMsgBatch"
 	NotifyNodeSubmitVrfWithSignature   Method = "signVrfMsgBatch"
 	NotifyNodeSubmitEventWithSignature Method = "signEventMsgBatch"
+	NotifyNodeSubmitKycWithSignature   Method = "signKycMsgBatch"
 )
 
 func (m Method) String() string {
